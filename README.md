@@ -285,3 +285,4 @@
 | [Ultimate Agent Skills Collection](https://github.com/ZhanlinCui/Ultimate-Agent-Skills-Collection) | 多来源汇总，适合深挖扫货                              |
 | [Awesome OpenClaw Skills](https://github.com/VoltAgent/awesome-openclaw-skills)                    | OpenClaw 专属，5400+ 技能已分类                   |
 | [code-review-skill](https://github.com/awesome-skills/code-review-skill)                           | 代码审查专项，覆盖 React / Vue / Rust / TypeScript |
+| [ThsFund-Skill（同花顺爱基金官方）](https://github.com/Hithink-Tech-Org/ThsFund-Skill) | 场外基金只读持仓体检、`<7 天 1.5%` 赎回费预警与同花顺钱包 0 折免申购费下单（带强制二次确认） |
