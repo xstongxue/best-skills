@@ -286,3 +286,4 @@
 | [Ultimate Agent Skills Collection](https://github.com/ZhanlinCui/Ultimate-Agent-Skills-Collection) | 多来源汇总，适合深挖扫货                              |
 | [Awesome OpenClaw Skills](https://github.com/VoltAgent/awesome-openclaw-skills)                    | OpenClaw 专属，5400+ 技能已分类                   |
 | [code-review-skill](https://github.com/awesome-skills/code-review-skill)                           | 代码审查专项，覆盖 React / Vue / Rust / TypeScript |
+| [Health Vietnam Skills](https://github.com/healthvietnam/healthvietnam.com)                        | 5 个可安装 `SKILL.md` 健康与临床营养技能，配套零鉴权只读 MCP（`https://healthvietnam.com/mcp`，6 工具）及 15 种语言 CC BY 4.0 目录 |
