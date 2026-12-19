@@ -1,11 +1,15 @@
 ---
-name: pptgen-drawio
-description: 根据论文或汇报内容生成多页 Draw.io 格式 PPT，支持论文答辩与通用汇报两种模式，自动导出为 .pptx。当用户提到论文答辩 PPT、答辩幻灯片、通用 PPT、汇报 PPT、根据模板生成 PPT、drawio2pptx 时使用。
+name: ppt-drawio-studio
+description: PPT 系列·Draw.io 引擎模式：根据论文或汇报内容生成多页 Draw.io 格式 PPT，支持论文答辩与通用汇报，自动导出为 .pptx。当用户提到生成 .drawio/.drawio PPT、drawio2pptx、论文答辩 PPT、通用汇报 PPT 时使用。任意现成 .pptx 模板（公司/学校/会议/个人）填充/母版复用/已有 PPT 重排请用 ppt-template-studio。
 ---
 
 # PPT 多页 Draw.io 生成（论文答辩 + 通用汇报）
 
 本 skill 支持两种模式，**共用** `ppt_template/`、`scripts/`、`reference/` 目录，以及 **Step 0 自定义模板**、**Step 1 确定内容与风格**、**Step 3 & 4 输出与导出** 全流程。
+
+> 路径约定：本文件中的 `scripts/...`、`reference/...`、`ppt_template/...` 均相对本 skill 根目录。运行脚本前先 `cd` 到 skill 根目录，或把脚本路径换成绝对路径；`.drawio`/`.pptx` 工作文件放在用户项目目录，命令在该目录执行。
+>
+> 适用边界：需要 `.drawio` 源文件或 drawio2pptx 导出时用本 skill；任意 `.pptx` 模板（公司/学校/会议/个人）填充/母版复用/已有 PPT 重排用 `ppt-template-studio`；只需读取/转换 Office 文件用 `office-file-process`。
 
 ---
 
@@ -29,7 +33,7 @@ description: 根据论文或汇报内容生成多页 Draw.io 格式 PPT，支持
    ```
 3. 读取 `reference/style-custom.md` 作为「自定义风格」继续
 
-**目录约定**：`ppt_template/` 存放模板、`scripts/analyze_pptx.py` 样式提取、`reference/` 风格文件
+**目录约定**：`ppt_template/` 存放模板、`scripts/analyze_pptx.py` 样式提取、`reference/` 风格文件。模板文件路径可以是绝对路径；输出 `reference/style-custom.md` 时也建议使用绝对路径，避免当前目录不对导致写错位置。若只是偶尔基于现成 `.pptx` 模板（公司/学校/会议/个人）生成几页，优先直接用 `ppt-template-studio` 走母版填充，不需要绕 drawio2pptx。
 
 ---
 
@@ -99,7 +103,22 @@ description: 根据论文或汇报内容生成多页 Draw.io 格式 PPT，支持
 
 > 各 reference/styleX-*.md 只定义**样式与版式**（颜色、字体、组件布局），不定义页序和页数。
 
-### 2.2 文件命名与交付（建议，Windows 兼容）
+### 2.2 通用汇报模式页序与页数（用户未指定时）
+
+| 汇报类型 | 建议页数 | 页序 | 重点内容页 |
+|---|---|---|---|
+| 工作汇报/周月报 | 8–12 | 封面→目录→目标/背景→进展总览→重点工作 2–3 项→问题与风险→下一步→致谢/Q&A | KPI/进度条 + 项目卡 |
+| 项目汇报/评审 | 10–14 | 封面→背景目标→方案架构→关键实现→测试/联调结果→问题闭环→进度风险→下一步→Q&A | 架构图 + 结果数据 + 风险表 |
+| 产品/方案介绍 | 8–12 | 封面→痛点→方案→核心亮点→数据/案例→对比→路线图→Q&A | 亮点卡 + 对比表 + 时间轴 |
+| 培训分享 | 10–15 | 封面→目标→概念/原理→步骤→示例→易错点→总结→Q&A | 左右图文 + 步骤条 |
+| 复盘/总结 | 8–12 | 封面→目标与结果→关键数据→做得好/不足→根因→改进措施→下一步→Q&A | 四格复盘 + 对比表 |
+
+- 每页一个观点；通栏要点 ≤30 字/行，两栏 ≤14 字/行（40 pt 规则）。
+- 单页正文 ≤6 条、卡片 ≤6 个；放不下优先拆页或改版式，不缩字号。
+- 用户给了页数/页序就按用户的；行业模板如有固定结构（如论文答辩）优先按对应模式。
+- 缺少信息（时间、数据、角色）先向用户确认或标“待确认”，不要编造数字。
+
+### 2.3 文件命名与交付（建议，Windows 兼容）
 
 - **推荐命名（生成/导出阶段）**：优先使用 ASCII 文件名（英文字母/数字/中划线），减少 PowerShell/编码环境下中文文件名乱码、命令找不到文件等问题。
   - 推荐：`defense-style4-tech.drawio`、`defense-style4-tech.pptx`

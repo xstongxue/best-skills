@@ -43,14 +43,32 @@ except ImportError:
     sys.exit("需要 python-pptx：pip install python-pptx")
 
 
+def _iter_shapes(shapes):
+    """递归遍历形状（含组合内形状），保证嵌套文本框也修到。"""
+    for shape in shapes:
+        yield shape
+        try:
+            is_group = shape.shape_type == 6  # MSO_SHAPE_TYPE.GROUP
+        except Exception:
+            is_group = False
+        if is_group or hasattr(shape, "shapes"):
+            try:
+                yield from _iter_shapes(shape.shapes)
+            except Exception:
+                pass
+
+
 def fix_wrap(prs):
     """强制所有文本框换行。返回改了多少个框。"""
     n = 0
     for slide in prs.slides:
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                shape.text_frame.word_wrap = True
-                n += 1
+        for shape in _iter_shapes(slide.shapes):
+            try:
+                if shape.has_text_frame:
+                    shape.text_frame.word_wrap = True
+                    n += 1
+            except Exception:
+                pass
     return n
 
 

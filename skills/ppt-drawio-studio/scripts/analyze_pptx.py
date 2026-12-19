@@ -8,10 +8,10 @@ analyze_pptx.py - PPT 模板样式提取工具
 
 功能：
   - 提取模板的配色、字体、字号、版式规则
-  - 输出可直接用于 pptgen-drawio SKILL 的 reference markdown 文件
+  - 输出可直接用于 ppt-drawio-studio SKILL 的 reference markdown 文件
   - 若未指定 output.md，则打印到控制台
 
-目录约定（pptgen-drawio skill）：
+目录约定（ppt-drawio-studio skill）：
   - ppt_template/  : 存放参考 PPT 模板
   - scripts/       : 本脚本所在目录
   - reference/     : 样式提取结果输出目录
@@ -19,7 +19,10 @@ analyze_pptx.py - PPT 模板样式提取工具
 
 import sys
 import os
-sys.stdout.reconfigure(encoding='utf-8')
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
 
 try:
     from pptx import Presentation

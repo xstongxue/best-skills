@@ -189,7 +189,11 @@ def export_powerpoint_com(pptx_path, outdir, width=1600):
     outdir = os.path.abspath(outdir)
     app = None
     try:
-        app = win32com.client.Dispatch("PowerPoint.Application")
+        # DispatchEx 新建独立 PowerPoint 实例，避免关闭用户正在编辑的窗口
+        try:
+            app = win32com.client.DispatchEx("PowerPoint.Application")
+        except Exception:
+            app = win32com.client.Dispatch("PowerPoint.Application")
         # 有些版本不允许把 Visible 设为 False，忽略即可
         pres = app.Presentations.Open(pptx_path, WithWindow=False)
         try:
