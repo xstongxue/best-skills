@@ -71,12 +71,14 @@ WECHAT_SECRET=你的AppSecret
 用清单体风格写一篇「提升效率的 10 个习惯」
 ```
 
-**执行流程**：
-1. 搜索相关资料
-2. 按清单体风格撰写 2000-4000 字文章
-3. 生成 5 个爆款标题
-4. 提供排版优化建议
+**执行流程**（完整步骤与规范见 [SKILL.md](SKILL.md)）：
+
+1. 整理素材（用户给了素材优先用它，没有则搜索相关资料）
+2. 按选定风格撰写 2000-4000 字文章，保存到 `drafts/日期-主题.md`
+3. 生成 5 个爆款标题，保存到 `drafts/备选标题.txt`
+4. 给出排版优化建议和配图清单
 5. 生成封面图和正文插图（.drawio 文件）
+6. 过一遍发布前自检（事实核对 + 去 AI 味）
 
 ### 示例 2：写文章并上传（自动模式）
 
@@ -85,11 +87,12 @@ WECHAT_SECRET=你的AppSecret
 ```
 
 **执行流程**：
-1. 完成 Step 1-6（写作+配图）
+1. 完成 Step 1–5（写作+配图）
 2. 导出图片为 PNG 格式
 3. 调用微信 API 上传封面图
-4. 转换 Markdown 为微信 HTML
-5. 创建草稿并返回 media_id
+4. 上传正文本地图片并替换链接
+5. 转换 Markdown 为微信 HTML
+6. 创建草稿并返回 media_id
 
 ### 示例 3：仅生成封面图
 
@@ -154,7 +157,8 @@ npm run upload -- \
   --title "文章标题" \
   --content drafts/article.md \
   --cover images/covers/export/cover.png \
-  --author "你的笔名"
+  --author "你的笔名" \
+  --theme qingxin
 ```
 
 或直接使用 Node.js 脚本：
@@ -166,6 +170,9 @@ node scripts/upload-to-wechat.js \
   --cover images/covers/export/cover.png
 ```
 
+> `--theme` 可选 `default` / `qingxin` / `orange` / `purple` / `blue`，对应封面配色的强调色；不传保持原来的绿色样式。
+> Markdown 里的本地正文图片会自动上传并替换为微信图片链接（单张需 ≤ 1MB）。
+
 ## 目录结构
 
 ```
@@ -175,6 +182,7 @@ wechat-article-writer/
 ├── package.json                    # 依赖配置
 ├── .env.example                    # 环境变量模板
 ├── .env                            # 环境变量（勿提交）
+├── .gitignore                      # 忽略 .env / drafts / images / published
 │
 ├── reference/                      # 写作风格参考
 │   ├── writing_style.md            # 默认风格
@@ -239,8 +247,8 @@ wechat-article-writer/
 ### 图片要求
 
 - 封面图：< 10MB，格式 JPG/PNG
-- 正文图：< 2MB，格式 JPG/PNG/GIF
-- 推荐分辨率：封面 1920×1080，插图 1200×900
+- 正文图：**≤ 1MB**，格式 JPG/PNG
+- 推荐分辨率：封面 1283×383（合并封面）；正文插图不固定尺寸，按内容自适应（通常宽 860–1080，高随内容变化）
 
 ### 安全建议
 

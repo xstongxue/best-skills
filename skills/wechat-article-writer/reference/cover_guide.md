@@ -74,6 +74,65 @@
 - **禁止深色背景**（`#000000`、`#1a1a2e`、`#0d0d0d` 等深色系），除非用户明确要求
 - 装饰圆不超过 3 个，且全部在画布内（边界约束见上方规则）
 
+## XML 骨架示例（合并封面 1283×383，清新青绿）
+
+生成时在此基础上替换文字和配色即可，坐标已满足边界约束：
+
+```xml
+<mxfile host="app.diagrams.net">
+  <diagram name="封面" id="cover">
+    <mxGraphModel dx="0" dy="0" grid="0" page="1" pageWidth="1283" pageHeight="383" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 背景渐变（左青绿 → 右薄荷） -->
+        <mxCell id="2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#B8F0D8;gradientColor=#C8F0C0;strokeColor=none;gradientDirection=east;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1283" height="383" as="geometry"/>
+        </mxCell>
+
+        <!-- 左区笔刷底板（叠在标题下方） -->
+        <mxCell id="3" value="" style="rounded=0;rotation=-6;fillColor=#FFFFFF;opacity=80;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="70" y="120" width="640" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- 左区主标题（强调色） -->
+        <mxCell id="4" value="PPT 模板工作台" style="text;html=1;align=left;verticalAlign=middle;fontSize=60;fontStyle=1;fontColor=#FF8C00;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="80" y="110" width="620" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- 左区副标题 -->
+        <mxCell id="5" value="有母版跟母版，没母版选风格" style="text;html=1;align=left;verticalAlign=middle;fontSize=28;fontColor=#222222;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="82" y="225" width="600" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 右区小封面（x:900 w:383）：加深背景区分裁剪区域 -->
+        <mxCell id="6" value="" style="rounded=0;fillColor=#A8E6CF;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="900" y="0" width="383" height="383" as="geometry"/>
+        </mxCell>
+
+        <!-- 右区主标题缩小版 -->
+        <mxCell id="7" value="PPT&#xa;模板工作台" style="text;html=1;align=center;verticalAlign=middle;fontSize=40;fontStyle=1;fontColor=#FF8C00;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="920" y="120" width="343" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- 装饰星 -->
+        <mxCell id="8" value="✦" style="text;html=1;fontSize=24;fontColor=#222222;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="640" y="70" width="40" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 署名 -->
+        <mxCell id="9" value="小帅随笔" style="text;html=1;align=center;fontSize=24;fontColor=#444444;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="330" width="900" height="40" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+```
+
+> 其它配色只需替换「背景渐变 fillColor/gradientColor」和「主标题 fontColor」为对应方案的色值。
+
 ## 注意事项
 
 - 主标题需足够大，确保公众号小图预览可辨识

@@ -94,7 +94,11 @@ main() {
 
     check_drawio
 
-    local base_dir="../images"
+    # 默认定位到 skill 根目录下的 images/，从任意工作目录执行都能找到
+    # 图片在别处时可用环境变量覆盖：IMAGES_DIR=/path/to/images ./export-drawio.sh
+    local script_dir
+    script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    local base_dir="${IMAGES_DIR:-$script_dir/../images}"
     local mode="${1:-all}"
 
     case "$mode" in

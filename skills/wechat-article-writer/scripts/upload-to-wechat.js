@@ -13,6 +13,15 @@ const path = require('path');
 const MarkdownIt = require('markdown-it');
 require('dotenv').config();
 
+// 排版主题：与封面/插图指南的配色保持一致的选项；default 保持原样式不变
+const THEMES = {
+  default: { accent: '#42b983', codeColor: '#e96900' },
+  qingxin: { accent: '#FF8C00', codeColor: '#d35400' },
+  orange: { accent: '#E63C00', codeColor: '#c0392b' },
+  purple: { accent: '#8800CC', codeColor: '#6c3483' },
+  blue: { accent: '#0060CC', codeColor: '#1a5276' }
+};
+
 class WechatPublisher {
   constructor(appId, appSecret) {
     this.appId = appId;
@@ -90,9 +99,42 @@ class WechatPublisher {
     return res.data.url;
   }
 
+  // 上传 Markdown 里的本地正文图片，替换为微信返回的 URL
+  async replaceContentImages(markdown, contentPath) {
+    const baseDir = path.dirname(path.resolve(contentPath));
+    const imageRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
+    const matches = [...markdown.matchAll(imageRegex)];
+    if (matches.length === 0) return markdown;
+
+    let result = markdown;
+    for (const match of matches) {
+      const full = match[0];
+      const alt = match[1];
+      const rawPath = match[2].trim().replace(/^<|>$/g, '');
+
+      if (/^https?:\/\//i.test(rawPath)) continue;
+
+      const imagePath = path.isAbsolute(rawPath) ? rawPath : path.resolve(baseDir, rawPath);
+      if (!fs.existsSync(imagePath)) {
+        console.warn(`⚠️ 正文图片不存在，跳过: ${rawPath}`);
+        continue;
+      }
+
+      const sizeMB = fs.statSync(imagePath).size / 1024 / 1024;
+      if (sizeMB > 1) {
+        console.warn(`⚠️ 正文图片 ${sizeMB.toFixed(1)}MB 超过微信 1MB 限制，接口会拒绝: ${rawPath}`);
+      }
+
+      const url = await this.uploadContentImage(imagePath);
+      result = result.split(full).join(`![${alt}](${url})`);
+    }
+    return result;
+  }
+
   // Markdown 转微信 HTML
-  convertToWechatHtml(markdown) {
+  convertToWechatHtml(markdown, themeName = 'default') {
     console.log('转换 Markdown 为微信 HTML...');
+    const theme = THEMES[themeName] || THEMES.default;
     const md = new MarkdownIt({
       html: true,
       linkify: true,
@@ -115,7 +157,7 @@ class WechatPublisher {
       const level = tokens[idx].tag;
       const styles = {
         h1: 'font-size: 24px; font-weight: bold; margin: 20px 0 10px; color: #2c3e50;',
-        h2: 'font-size: 20px; font-weight: bold; margin: 18px 0 8px; border-left: 4px solid #42b983; padding-left: 10px; color: #2c3e50;',
+        h2: `font-size: 20px; font-weight: bold; margin: 18px 0 8px; border-left: 4px solid ${theme.accent}; padding-left: 10px; color: #2c3e50;`,
         h3: 'font-size: 18px; font-weight: bold; margin: 15px 0 5px; color: #34495e;'
       };
       tokens[idx].attrPush(['style', styles[level] || '']);
@@ -125,8 +167,7 @@ class WechatPublisher {
     // 代码块样式
     md.renderer.rules.fence = function(tokens, idx) {
       const code = tokens[idx].content;
-      const lang = tokens[idx].info || '';
-      return `<pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 15px 0;"><code style="font-family: 'Courier New', 'Consolas', monospace; font-size: 14px; color: #e96900;">${escapeHtml(code)}</code></pre>`;
+      return `<pre style="background: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 15px 0;"><code style="font-family: 'Courier New', 'Consolas', monospace; font-size: 14px; color: ${theme.codeColor};">${escapeHtml(code)}</code></pre>`;
     };
 
     // 引用样式
@@ -137,6 +178,28 @@ class WechatPublisher {
     // 列表样式
     md.renderer.rules.bullet_list_open = function(tokens, idx, options, env, self) {
       return '<ul style="padding-left: 20px; margin: 10px 0;">';
+    };
+
+    // 图片样式：等宽不溢出
+    md.renderer.rules.image = function(tokens, idx, options, env, self) {
+      tokens[idx].attrPush(['style', 'max-width: 100%; height: auto; display: block; margin: 10px auto;']);
+      return self.renderToken(tokens, idx, options);
+    };
+
+    // 表格样式：撑不下时横向滚动，不撑破页面
+    md.renderer.rules.table_open = function() {
+      return '<div style="overflow-x: auto; margin: 15px 0;"><table style="border-collapse: collapse; width: 100%; font-size: 14px;">';
+    };
+    md.renderer.rules.table_close = function() {
+      return '</table></div>';
+    };
+    md.renderer.rules.th_open = function(tokens, idx, options, env, self) {
+      tokens[idx].attrPush(['style', 'border: 1px solid #ddd; padding: 8px; background: #f5f5f5; text-align: left;']);
+      return self.renderToken(tokens, idx, options);
+    };
+    md.renderer.rules.td_open = function(tokens, idx, options, env, self) {
+      tokens[idx].attrPush(['style', 'border: 1px solid #ddd; padding: 8px;']);
+      return self.renderToken(tokens, idx, options);
     };
 
     return md.render(markdown);
@@ -164,7 +227,7 @@ class WechatPublisher {
   }
 
   // 完整发布流程
-  async publish({ title, contentPath, coverPath, author = '', digest = '' }) {
+  async publish({ title, contentPath, coverPath, author = '', digest = '', theme = 'default' }) {
     const startTime = Date.now();
 
     try {
@@ -173,15 +236,16 @@ class WechatPublisher {
       // 1. 上传封面图
       const thumbMediaId = await this.uploadCover(coverPath);
 
-      // 2. 读取并转换 Markdown
-      const markdown = fs.readFileSync(contentPath, 'utf-8');
-      const htmlContent = this.convertToWechatHtml(markdown);
+      // 2. 读取 Markdown，上传正文图片并替换链接，再转 HTML
+      const rawMarkdown = fs.readFileSync(contentPath, 'utf-8');
+      const markdown = await this.replaceContentImages(rawMarkdown, contentPath);
+      const htmlContent = this.convertToWechatHtml(markdown, theme);
 
       // 3. 创建草稿
       const mediaId = await this.createDraft({
         title,
         author,
-        digest: digest || markdown.substring(0, 54).replace(/[#*>\-]/g, '') + '...',
+        digest: digest || makeDigest(rawMarkdown),
         content: htmlContent,
         thumb_media_id: thumbMediaId,
         need_open_comment: 0,
@@ -201,6 +265,19 @@ class WechatPublisher {
       return { success: false, error: error.message };
     }
   }
+}
+
+// 生成摘要：去掉 Markdown 标记后按纯文本截断
+function makeDigest(markdown, maxLen = 54) {
+  const plain = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/[>*_`~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain.length > maxLen ? plain.slice(0, maxLen) + '...' : plain;
 }
 
 // HTML 转义
@@ -245,6 +322,7 @@ async function main() {
   --cover    封面图路径（PNG/JPG）
   --author   作者名（可选）
   --digest   摘要（可选，不填自动截取）
+  --theme    排版主题：default / qingxin / orange / purple / blue（可选，默认 default）
 
 环境变量配置（.env 文件）：
   WECHAT_APPID=your_app_id
@@ -279,7 +357,8 @@ async function main() {
     contentPath: params.content,
     coverPath: params.cover,
     author: params.author || '',
-    digest: params.digest || ''
+    digest: params.digest || '',
+    theme: params.theme || 'default'
   });
 }
 
