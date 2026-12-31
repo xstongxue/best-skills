@@ -305,3 +305,4 @@
 | [Ultimate Agent Skills Collection](https://github.com/ZhanlinCui/Ultimate-Agent-Skills-Collection) | 多来源汇总，适合深挖扫货                              |
 | [Awesome OpenClaw Skills](https://github.com/VoltAgent/awesome-openclaw-skills)                    | OpenClaw 专属，5400+ 技能已分类                   |
 | [code-review-skill](https://github.com/awesome-skills/code-review-skill)                           | 代码审查专项，覆盖 React / Vue / Rust / TypeScript |
+| [LogBrew Observability Skills](https://github.com/LogBrewCo/observability) | 面向生产排错、SDK 与 OpenTelemetry 接入、产品分析和发布验证的 MIT 开源 Agent Skills，支持 MCP 与 CLI |
